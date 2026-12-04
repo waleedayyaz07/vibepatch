@@ -251,7 +251,7 @@ async function main() {
         for (const f of findings) console.log(renderFinding(f, st, { verbose: a.bools.has("verbose") }) + "\n");
         console.log(renderSummary(findings, st));
         const rv = ((result as any).review as Finding[] | undefined) ?? [];
-        if (rv.length && !a.bools.has("all")) console.log(paint(`+ ${rv.length} lower-trust finding(s) hidden (heuristic checks that are often wrong without human context, or ones an AI review judged unlikely). Show them with --all.`, "gray", st));
+        if (rv.length && !a.bools.has("all")) console.log(paint(`+ ${rv.length} lower-trust finding(s) hidden (heuristic checks that are often wrong without human context). Show them with --all.`, "gray", st));
         if (result.suppressed.length) {
           if (a.bools.has("show-filtered")) { console.log(paint(`\nFiltered out (${result.suppressed.length}) - shown so nothing disappears silently:`, "gray", st)); for (const f of result.suppressed) console.log(paint(`  ${f.severity.padEnd(8)} ${f.title}  (${f.locations[0]?.file ?? ""}${f.locations[0]?.line ? ":" + f.locations[0].line : ""})  ${f.filteredBy ?? "ignored via .vibepatchignore / inline comment / config"}`, "gray", st)); }
           else console.log(paint(`${result.suppressed.length} finding(s) filtered by your ignore/triage rules. See them with --show-filtered.`, "gray", st));

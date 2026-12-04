@@ -14,8 +14,10 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - name: Scan (fails on new high/critical issues)
-        run: npx --yes vibepatch scan --sarif vibepatch.sarif --new-only --fail-on high --no-color
+      - run: npm ci
+      - run: npm run build
+      - name: Scan this repository with its own build
+        run: node dist/src/cli.js scan --sarif vibepatch.sarif --fail-on high --no-color
       - name: Upload SARIF
         if: always()
         uses: github/codeql-action/upload-sarif@v3
