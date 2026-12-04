@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawnSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -59,7 +60,7 @@ test("CLI: exit codes, JSON output, SARIF, md, help, unknown command", () => {
   assert.equal(run(["scan", vuln, "--fail-on", "high"]).status, 1);
   const j = JSON.parse(run(["scan", vuln, "--json", "--min-severity", "high"]).stdout);
   assert.ok(j.findings.length > 5 && j.summary.critical > 0);
-  const tmp = fs.mkdtempSync("/tmp/vs-out-");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "vp-out-"));
   run(["scan", vuln, "--sarif", path.join(tmp, "o.sarif"), "--md", path.join(tmp, "o.md")]);
   assert.equal(JSON.parse(fs.readFileSync(path.join(tmp, "o.sarif"), "utf8")).runs[0].results.length > 5, true);
   assert.match(fs.readFileSync(path.join(tmp, "o.md"), "utf8"), /^# VibePatch report/);
