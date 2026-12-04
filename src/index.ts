@@ -1,0 +1,11 @@
+export { scan } from "./core/engine.js";
+export type { ScanResult } from "./core/engine.js";
+export * from "./core/types.js";
+export { verify } from "./verify/index.js";
+export type { VerifyOptions, VerifyReport } from "./verify/index.js";
+export { planFixes, applyPlan, undo, listBackups } from "./fix/apply.js";
+export { runFixFlow } from "./fix/flow.js";
+export { buildRules, writeRules } from "./integrations/rules.js";
+export { toJson, toSarif, toMarkdown } from "./report/formats.js";
+export { ALL_CHECKS } from "./checks/index.js";
+export { makeId } from "./core/util.js";

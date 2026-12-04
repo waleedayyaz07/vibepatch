@@ -1,0 +1,13 @@
+{
+  "name": "vuln-app",
+  "private": true,
+  "dependencies": {
+    "next": "14.2.25",
+    "react": "18.3.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "stripe": "^16.0.0",
+    "openai": "^4.0.0",
+    "expresss": "^1.0.0",
+    "left-pad": "latest"
+  }
+}

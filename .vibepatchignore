@@ -1,0 +1,3 @@
+# intentionally vulnerable fixtures and test strings used by the test suite
+path:test/
+path:src/benchmark/

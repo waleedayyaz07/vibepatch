@@ -1,0 +1,46 @@
+{
+  "name": "vibepatch",
+  "version": "0.3.1",
+  "description": "VibePatch: find, prove, explain and fix security holes in vibecoded apps (Supabase, Lovable, Bolt, Next.js).",
+  "license": "MIT",
+  "author": "waleedayyaz07",
+  "type": "module",
+  "bin": {
+    "vibepatch": "dist/src/cli.js"
+  },
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "files": [
+    "dist/src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node scripts/run-tests.mjs",
+    "dev": "tsc -p tsconfig.json --watch",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "typescript": "^5.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0"
+  },
+  "keywords": [
+    "vibepatch",
+    "security",
+    "vibe-coding",
+    "supabase",
+    "rls",
+    "lovable",
+    "bolt",
+    "nextjs",
+    "sast",
+    "cli",
+    "sarif",
+    "appsec"
+  ]
+}

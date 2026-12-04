@@ -1,0 +1,22 @@
+name: vibepatch
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Scan (fails on new high/critical issues)
+        run: npx --yes vibepatch scan --sarif vibepatch.sarif --new-only --fail-on high --no-color
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with: { sarif_file: vibepatch.sarif }
