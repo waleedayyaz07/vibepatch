@@ -34,11 +34,45 @@ export function watchProject(root: string, o: {
       return d;
     } catch (e) { o.onError?.(e); return { added: [], resolved: [], total: prev.length }; }
   };
-  const watcher = fs.watch(root, { recursive: true }, (_ev, name) => {
-    if (!name || SKIP.test(name)) return;
-    changed.add(name.toString().split(path.sep).join("/"));
+  const onChange = (rel: string) => {
+    if (!rel || SKIP.test(rel)) return;
+    changed.add(rel.split(path.sep).join("/"));
     clearTimeout(timer);
     timer = setTimeout(() => { void run(); }, o.debounceMs ?? 400);
-  });
-  return { close: () => { clearTimeout(timer); watcher.close(); }, rescan: run };
+  };
+  const stop = watchTree(root, onChange);
+  return { close: () => { clearTimeout(timer); stop(); }, rescan: run };
+}
+
+/** Recursive fs.watch where the platform has it; one watcher per directory where it does not (Linux on Node 18). */
+function watchTree(root: string, onChange: (rel: string) => void): () => void {
+  try {
+    const w = fs.watch(root, { recursive: true }, (_ev, name) => { if (name) onChange(name.toString()); });
+    return () => w.close();
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "ERR_FEATURE_UNAVAILABLE_ON_PLATFORM") throw e;
+  }
+  const watchers = new Map<string, fs.FSWatcher>();
+  const add = (dir: string) => {
+    if (watchers.has(dir) || SKIP.test(path.relative(root, dir))) return;
+    let w: fs.FSWatcher;
+    try {
+      w = fs.watch(dir, (_ev, name) => {
+        if (!name) return;
+        const full = path.join(dir, name.toString());
+        onChange(path.relative(root, full));
+        try { if (fs.statSync(full).isDirectory()) addTree(full); } catch { /* removed again */ }
+      });
+    } catch { return; }
+    w.on("error", () => { watchers.delete(dir); });
+    watchers.set(dir, w);
+  };
+  const addTree = (dir: string) => {
+    add(dir);
+    let entries: fs.Dirent[] = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) if (e.isDirectory()) addTree(path.join(dir, e.name));
+  };
+  addTree(root);
+  return () => { for (const w of watchers.values()) w.close(); watchers.clear(); };
 }
