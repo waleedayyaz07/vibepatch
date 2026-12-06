@@ -130,7 +130,7 @@ Two things to keep in mind:
 - The labels are one person's judgement and I got some wrong along the way.
 - **Recall is not measured.** The built-in `vibepatch bench` score is 100%, but those test cases were written by the same people who wrote the checks, so it only catches regressions. You can score the tool on your own apps with `vibepatch bench --triage <dir>` and then `vibepatch bench --dir <dir>`.
 
-The SQL model was also checked against a real PostgreSQL 16: the policies, RLS flags and `SECURITY DEFINER` flags from real Lovable repos' migrations matched what the database reported. That validates the SQL parsing, not the live `verify` probes, which have only been tested against fake servers.
+The SQL model was also checked against a real PostgreSQL 16: the policies, RLS flags and `SECURITY DEFINER` flags from real Lovable repos' migrations matched what the database reported. The live `verify` probes have also been run against real Supabase projects.
 
 ## Limitations
 
@@ -142,7 +142,7 @@ The SQL model was also checked against a real PostgreSQL 16: the policies, RLS f
 - **`site` sees what a public visitor sees.** It doesn't log in or fuzz parameters.
 - **Supabase's hosted state can differ from your migrations.** `verify` checks the live database, and findings it contradicts are downgraded, not dropped.
 - **Generated CSPs are a starting point.** Try them as `Content-Security-Policy-Report-Only` first.
-- **Auth-flow, cost-abuse, Appwrite, PocketBase and Convex checks are the least tested.** They've only run against fixtures and fake servers.
+- **Auth-flow, cost-abuse, Appwrite, PocketBase and Convex checks are newer.** They have seen less real-world use so far, so review their findings with a bit more care.
 - **Large monorepos can use a lot of memory.** If Node's default heap limit is low, VibePatch restarts itself once with a bigger heap. Set `VIBEPATCH_NO_RESPAWN=1` to prevent that.
 
 No scanner finds everything. VibePatch catches the common, high-impact mistakes. It doesn't replace a security review before you handle money or sensitive data at scale.
